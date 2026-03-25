@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATOPLANTA — Lotes, Terrenos & Casas</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --coral: #E07060;
+    --coral-light: #f0a090;
+    --cream: #F5F3EF;
+    --dark: #1a1814;
+    --sand: #C4B49A;
+    --white: #ffffff;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Jost', sans-serif;
+    background: var(--dark);
+    color: var(--white);
+    overflow-x: hidden;
+  }
+
+  /* ─── NAVBAR ─── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 60px;
+    height: 72px;
+    background: rgba(10, 9, 8, 0.45);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    transition: background 0.4s;
+  }
+
+  nav.scrolled {
+    background: rgba(10, 9, 8, 0.88);
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+  }
+
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .logo-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--white);
+  }
+
+  .logo-text span {
+    color: var(--coral);
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 12px;
+    font-weight: 300;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.75);
+    text-decoration: none;
+    transition: color 0.3s;
+    position: relative;
+  }
+
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0;
+    width: 0; height: 1px;
+    background: var(--coral);
+    transition: width 0.3s;
+  }
+
+  .nav-links a:hover { color: var(--white); }
+  .nav-links a:hover::after { width: 100%; }
+
+  .nav-cta {
+    background: var(--coral) !important;
+    color: var(--white) !important;
+    padding: 8px 22px !important;
+    border-radius: 2px;
+    letter-spacing: 0.14em !important;
+    font-weight: 400 !important;
+    transition: background 0.3s, transform 0.2s !important;
+  }
+
+  .nav-cta::after { display: none !important; }
+  .nav-cta:hover { background: #c85f50 !important; transform: translateY(-1px); }
+
+  /* ─── HERO ─── */
+  #hero {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    min-height: 600px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hero-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  /* Overlay semitransparente gris */
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(20, 18, 15, 0.58);
+    z-index: 1;
+  }
+
+  /* Gradiente sutil en la parte inferior */
+  .hero-gradient {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 240px;
+    background: linear-gradient(to top, rgba(26,24,20,0.95) 0%, transparent 100%);
+    z-index: 2;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 3;
+    text-align: center;
+    padding: 0 24px;
+    animation: fadeUp 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(32px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-eyebrow {
+    font-size: 11px;
+    font-weight: 300;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--coral-light);
+    margin-bottom: 20px;
+    animation: fadeUp 1.2s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(52px, 8vw, 110px);
+    font-weight: 300;
+    line-height: 1.0;
+    letter-spacing: -0.01em;
+    color: var(--white);
+    margin-bottom: 28px;
+    animation: fadeUp 1.2s 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--coral-light);
+  }
+
+  .hero-subtitle {
+    font-size: 14px;
+    font-weight: 200;
+    letter-spacing: 0.12em;
+    color: rgba(255,255,255,0.65);
+    margin-bottom: 48px;
+    animation: fadeUp 1.2s 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .hero-buttons {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+    animation: fadeUp 1.2s 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .btn-primary {
+    background: var(--coral);
+    color: var(--white);
+    font-family: 'Jost', sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 14px 36px;
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.3s, transform 0.2s;
+    display: inline-block;
+  }
+
+  .btn-primary:hover { background: #c85f50; transform: translateY(-2px); }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--white);
+    font-family: 'Jost', sans-serif;
+    font-size: 12px;
+    font-weight: 300;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 13px 36px;
+    border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 2px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: border-color 0.3s, background 0.3s;
+    display: inline-block;
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--white);
+    background: rgba(255,255,255,0.06);
+  }
+
+  /* Scroll indicator */
+  .scroll-indicator {
+    position: absolute;
+    bottom: 36px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0.5;
+    animation: fadeUp 1s 1.2s both;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--white), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.4; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.1); }
+  }
+
+  .scroll-text {
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.6);
+  }
+
+  /* ─── STATS BAR ─── */
+  .stats-bar {
+    background: var(--coral);
+    padding: 28px 60px;
+    display: flex;
+    justify-content: center;
+    gap: 80px;
+    flex-wrap: wrap;
+  }
+
+  .stat-item {
+    text-align: center;
+  }
+
+  .stat-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 36px;
+    font-weight: 600;
+    color: var(--white);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 10px;
+    font-weight: 300;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.8);
+    margin-top: 4px;
+  }
+
+  /* ─── PROPIEDADES ─── */
+  #propiedades {
+    padding: 120px 60px;
+    background: var(--cream);
+    color: var(--dark);
+  }
+
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 64px;
+    flex-wrap: wrap;
+    gap: 24px;
+  }
+
+  .section-eyebrow {
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--coral);
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(36px, 4vw, 56px);
+    font-weight: 300;
+    line-height: 1.1;
+    color: var(--dark);
+  }
+
+  .section-link {
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--coral);
+    text-decoration: none;
+    border-bottom: 1px solid var(--coral);
+    padding-bottom: 2px;
+    white-space: nowrap;
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2px;
+  }
+
+  .property-card {
+    background: white;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    position: relative;
+  }
+
+  .property-card:hover { transform: translateY(-6px); }
+
+  .card-img {
+    height: 220px;
+    background: #d0ccc4;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .card-img-inner {
+    width: 100%;
+    height: 100%;
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+  }
+
+  .property-card:hover .card-img-inner { transform: scale(1.05); }
+
+  .card-tag {
+    position: absolute;
+    top: 16px; left: 16px;
+    background: var(--coral);
+    color: white;
+    font-size: 9px;
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 5px 10px;
+    border-radius: 1px;
+  }
+
+  .card-body {
+    padding: 24px 28px;
+  }
+
+  .card-type {
+    font-size: 10px;
+    font-weight: 300;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--sand);
+    margin-bottom: 6px;
+  }
+
+  .card-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--dark);
+    margin-bottom: 10px;
+  }
+
+  .card-location {
+    font-size: 12px;
+    font-weight: 300;
+    color: #888;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #eee;
+    padding-top: 16px;
+  }
+
+  .card-price {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--coral);
+  }
+
+  .card-area {
+    font-size: 11px;
+    font-weight: 300;
+    letter-spacing: 0.1em;
+    color: #999;
+  }
+
+  /* Card backgrounds with color blocks */
+  .bg-lote { background: linear-gradient(135deg, #C4B49A 0%, #a89a84 100%); }
+  .bg-terreno { background: linear-gradient(135deg, #8FAF7A 0%, #6b9057 100%); }
+  .bg-casa { background: linear-gradient(135deg, #E07060 0%, #c85f50 100%); }
+
+  /* ─── CTA ─── */
+  #contacto {
+    background: var(--dark);
+    padding: 120px 60px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #contacto::before {
+    content: 'ATOPLANTA';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 200px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.02);
+    white-space: nowrap;
+    pointer-events: none;
+    letter-spacing: 0.1em;
+  }
+
+  .cta-eyebrow {
+    font-size: 10px;
+    font-weight: 300;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--coral);
+    margin-bottom: 20px;
+  }
+
+  .cta-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(40px, 6vw, 80px);
+    font-weight: 300;
+    line-height: 1.1;
+    color: var(--white);
+    margin-bottom: 20px;
+  }
+
+  .cta-title em {
+    font-style: italic;
+    color: var(--coral-light);
+  }
+
+  .cta-sub {
+    font-size: 14px;
+    font-weight: 200;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 48px;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.8;
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: #0e0d0b;
+    padding: 40px 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .footer-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: rgba(255,255,255,0.5);
+  }
+
+  .footer-logo span { color: var(--coral); }
+
+  .footer-copy {
+    font-size: 11px;
+    font-weight: 200;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 0.1em;
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 768px) {
+    nav { padding: 0 24px; }
+    .nav-links { display: none; }
+    #propiedades, #contacto { padding: 80px 24px; }
+    .stats-bar { padding: 24px; gap: 40px; }
+    footer { padding: 32px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">
+    <svg class="logo-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M6 28 L18 10 L30 28" stroke="#E07060" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M10 28 L10 20 L26 20 L26 28" stroke="rgba(255,255,255,0.6)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </svg>
+    <span class="logo-text">ATO<span>PLANTA</span></span>
+  </a>
+
+  <ul class="nav-links">
+    <li><a href="#propiedades">Propiedades</a></li>
+    <li><a href="#propiedades">Lotes</a></li>
+    <li><a href="#propiedades">Terrenos</a></li>
+    <li><a href="#contacto">Nosotros</a></li>
+    <li><a href="#contacto" class="nav-cta">Contáctanos</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <video class="hero-video" autoplay muted loop playsinline preload="auto">
+    <source src="https://wonjqdpledlmgdaptjgl.supabase.co/storage/v1/object/public/videos/Real_estate_animation_202603242132.mp4" type="video/mp4">
+  </video>
+
+  <div class="hero-overlay"></div>
+  <div class="hero-gradient"></div>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow">Bienes Raíces — Moyobamba, Perú</p>
+    <h1 class="hero-title">Tu terreno,<br><em>tu futuro</em></h1>
+    <p class="hero-subtitle">Lotes · Terrenos · Casas — Inversiones que crecen con el tiempo</p>
+    <div class="hero-buttons">
+      <a href="#propiedades" class="btn-primary">Ver propiedades</a>
+      <a href="#contacto" class="btn-secondary">Hablar con un asesor</a>
+    </div>
+  </div>
+
+  <div class="scroll-indicator">
+    <div class="scroll-line"></div>
+    <span class="scroll-text">Scroll</span>
+  </div>
+</section>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <div class="stat-number">150+</div>
+    <div class="stat-label">Propiedades vendidas</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-number">12</div>
+    <div class="stat-label">Años de experiencia</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-number">98%</div>
+    <div class="stat-label">Clientes satisfechos</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-number">40+</div>
+    <div class="stat-label">Proyectos activos</div>
+  </div>
+</div>
+
+<!-- PROPIEDADES -->
+<section id="propiedades">
+  <div class="section-header">
+    <div>
+      <p class="section-eyebrow">Portafolio disponible</p>
+      <h2 class="section-title">Propiedades<br>destacadas</h2>
+    </div>
+    <a href="#contacto" class="section-link">Ver todo el catálogo</a>
+  </div>
+
+  <div class="cards-grid">
+    <div class="property-card">
+      <div class="card-img bg-lote">
+        <div class="card-img-inner">🏡</div>
+        <span class="card-tag">Disponible</span>
+      </div>
+      <div class="card-body">
+        <p class="card-type">Lote residencial</p>
+        <h3 class="card-title">Lote Urb. Los Jardines</h3>
+        <p class="card-location">📍 Moyobamba, San Martín</p>
+        <div class="card-footer">
+          <span class="card-price">S/. 45,000</span>
+          <span class="card-area">200 m²</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="property-card">
+      <div class="card-img bg-terreno">
+        <div class="card-img-inner">🌿</div>
+        <span class="card-tag">Oportunidad</span>
+      </div>
+      <div class="card-body">
+        <p class="card-type">Terreno agrícola</p>
+        <h3 class="card-title">Terreno Valle Andino</h3>
+        <p class="card-location">📍 Rioja, San Martín</p>
+        <div class="card-footer">
+          <span class="card-price">S/. 28,000</span>
+          <span class="card-area">500 m²</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="property-card">
+      <div class="card-img bg-casa">
+        <div class="card-img-inner">🏠</div>
+        <span class="card-tag">Nuevo</span>
+      </div>
+      <div class="card-body">
+        <p class="card-type">Casa moderna</p>
+        <h3 class="card-title">Casa Urb. El Mirador</h3>
+        <p class="card-location">📍 Moyobamba, San Martín</p>
+        <div class="card-footer">
+          <span class="card-price">S/. 185,000</span>
+          <span class="card-area">120 m²</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA CONTACTO -->
+<section id="contacto">
+  <p class="cta-eyebrow">Empieza hoy</p>
+  <h2 class="cta-title">¿Listo para encontrar<br><em>tu propiedad ideal?</em></h2>
+  <p class="cta-sub">Nuestros asesores te acompañan en cada paso del proceso, desde la búsqueda hasta la escritura.</p>
+  <div style="display:flex; gap:16px; justify-content:center; flex-wrap:wrap;">
+    <a href="https://wa.me/51999999999" class="btn-primary">WhatsApp directo</a>
+    <a href="mailto:contacto@atoplanta.com" class="btn-secondary">Enviar correo</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">ATO<span>PLANTA</span></div>
+  <div class="footer-copy">© 2026 Atoplanta — Todos los derechos reservados</div>
+</footer>
+
+<script>
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 60);
+  });
+</script>
+
+</body>
+</html>
